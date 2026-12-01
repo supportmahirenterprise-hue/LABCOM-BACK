@@ -4610,12 +4610,14 @@ app.get("/api/admin/users", async (req, res) => {
       };
     });
 
+    const getRecentTs = (u) => {
+      const ts = new Date(u?.lastLoginAt || u?.createdAt || u?.settings?.updatedAt || 0).getTime();
+      return Number.isFinite(ts) ? ts : 0;
+    };
     enrichedUsers.sort((a, b) => {
       if (a.isSuperAdmin && !b.isSuperAdmin) return -1;
       if (!a.isSuperAdmin && b.isSuperAdmin) return 1;
-      const dateA = new Date(a.lastLoginAt || a.createdAt || 0).getTime();
-      const dateB = new Date(b.lastLoginAt || b.createdAt || 0).getTime();
-      return dateB - dateA;
+      return getRecentTs(b) - getRecentTs(a);
     });
 
     res.json({
